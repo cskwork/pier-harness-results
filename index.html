@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Curated, single-task evidence comparing coding-agent harnesses on DeepSWE etree."
+    >
+    <title>Pier Harness Benchmark</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f4f7fb;
+        --surface: rgba(255, 255, 255, 0.82);
+        --surface-strong: #ffffff;
+        --text: #162033;
+        --muted: #536075;
+        --border: rgba(22, 32, 51, 0.14);
+        --accent: #5a46d8;
+        --accent-strong: #3429a0;
+        --success: #0d7b5d;
+        --warning: #a45100;
+        --shadow: 0 16px 44px rgba(34, 47, 70, 0.12);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #101626;
+          --surface: rgba(24, 33, 53, 0.84);
+          --surface-strong: #182135;
+          --text: #edf1fc;
+          --muted: #bac4dd;
+          --border: rgba(237, 241, 252, 0.16);
+          --accent: #a79aff;
+          --accent-strong: #c3baff;
+          --success: #56d5ac;
+          --warning: #ffbb70;
+          --shadow: 0 16px 44px rgba(0, 0, 0, 0.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 12% 0%, rgba(117, 94, 255, 0.22), transparent 31rem),
+          radial-gradient(circle at 92% 8%, rgba(49, 184, 151, 0.18), transparent 28rem),
+          var(--background);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      a { color: var(--accent-strong); }
+      a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+      main { max-width: 1200px; margin: 0 auto; padding: 3.25rem 1.25rem 2.5rem; }
+      .eyebrow { margin: 0 0 .75rem; color: var(--accent-strong); font-size: .79rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { max-width: 15ch; margin-bottom: .9rem; font-size: clamp(2.25rem, 7vw, 4.6rem); letter-spacing: -.055em; line-height: .98; }
+      h2 { margin-bottom: .55rem; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.025em; }
+      .lede { max-width: 67ch; color: var(--muted); font-size: 1.08rem; }
+      .meta { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1.25rem 0 0; }
+      .tag { padding: .38rem .66rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .88rem; font-weight: 650; }
+
+      .notice, .card, .table-wrap, details {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(14px);
+      }
+      .notice { margin: 2rem 0; padding: 1.1rem 1.2rem; border-left: 4px solid var(--warning); border-radius: .8rem; }
+      .notice p:last-child { margin-bottom: 0; }
+      .notice strong { color: var(--warning); }
+
+      .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.2rem 0 2.5rem; }
+      .card { min-height: 10rem; padding: 1.2rem; border-radius: 1rem; }
+      .card .label { margin-bottom: .45rem; color: var(--muted); font-size: .84rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+      .card strong { display: block; font-size: 1.28rem; line-height: 1.2; }
+      .card p:last-child { margin: .75rem 0 0; color: var(--muted); font-size: .94rem; }
+
+      section { margin-top: 2.6rem; }
+      .section-intro { max-width: 72ch; color: var(--muted); }
+      .table-wrap { overflow-x: auto; border-radius: 1rem; }
+      table { width: 100%; border-collapse: collapse; min-width: 900px; }
+      caption { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+      th, td { padding: .8rem .65rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+      th { color: var(--muted); font-size: .77rem; letter-spacing: .045em; text-transform: uppercase; white-space: nowrap; }
+      tr:last-child td { border-bottom: 0; }
+      .lane { color: var(--muted); font-size: .9rem; }
+      .harness { font-weight: 800; text-transform: capitalize; }
+      .reward { color: var(--success); font-weight: 800; white-space: nowrap; }
+      .metric { white-space: nowrap; }
+      .metric small, .cost small { display: block; max-width: 13rem; margin-top: .18rem; color: var(--muted); font-size: .76rem; line-height: 1.35; white-space: normal; }
+      .cost { min-width: 10.5rem; }
+      .bar { width: 8rem; height: .42rem; margin-top: .36rem; overflow: hidden; border-radius: 999px; background: rgba(90, 70, 216, .15); }
+      .bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #4ecba5); }
+
+      .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+      details { padding: 1rem 1.1rem; border-radius: .9rem; }
+      summary { cursor: pointer; font-weight: 760; }
+      details p { margin: .75rem 0 0; color: var(--muted); }
+      .footnote { margin-top: .85rem; color: var(--muted); font-size: .9rem; }
+      footer { margin-top: 3.25rem; padding-top: 1.2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .88rem; }
+      .error { padding: 1rem; color: #b3261e; background: #feecec; border: 1px solid #f3aaa4; border-radius: .75rem; }
+
+      @media (max-width: 760px) {
+        main { padding-top: 2.25rem; }
+        .cards, .notes { grid-template-columns: 1fr; }
+        .card { min-height: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Evidence-first harness benchmark</p>
+        <h1>One difficult coding task. Four harnesses.</h1>
+        <p class="lede" id="scope">Loading the curated evidence snapshot.</p>
+        <div class="meta" aria-label="Benchmark configuration">
+          <span class="tag" id="model">Model</span>
+          <span class="tag" id="effort">Reasoning</span>
+          <span class="tag">Task: DeepSWE etree-xml-diff-patch</span>
+          <span class="tag" id="repetitions">Repetitions</span>
+          <span class="tag" id="evidence-id">Evidence</span>
+        </div>
+      </header>
+
+      <section class="notice" aria-labelledby="scope-title">
+        <h2 id="scope-title">Read this as directional evidence</h2>
+        <p id="caveats">Loading evidence limits.</p>
+      </section>
+
+      <section aria-labelledby="observed-title">
+        <h2 id="observed-title">What this snapshot observed</h2>
+        <div class="cards" id="highlights" aria-live="polite"></div>
+      </section>
+
+      <section aria-labelledby="results-title">
+        <h2 id="results-title">Scores, time, and price</h2>
+        <p class="section-intro">
+          Binary hidden-verifier reward is primary. Feature tests, legacy tests,
+          and partial score are supporting measures. Time covers the whole Pier
+          trial. Dollar values are harness-recorded or public-base estimates,
+          not subscription invoices.
+        </p>
+        <div class="table-wrap" id="results-table"></div>
+        <p class="footnote" id="legacy-note"></p>
+      </section>
+
+      <section aria-labelledby="limits-title">
+        <h2 id="limits-title">How to interpret the comparison</h2>
+        <div class="notes">
+          <details open>
+            <summary>Primary outcome</summary>
+            <p>Only a full binary verifier reward counts as a full success. A high partial score is useful context, not a substitute.</p>
+          </details>
+          <details open>
+            <summary>Cost and time</summary>
+            <p id="pricing-note">Loading pricing scope.</p>
+          </details>
+          <details open>
+            <summary>Comparability limits</summary>
+            <p id="comparability-note">Loading comparability limits.</p>
+          </details>
+        </div>
+      </section>
+
+      <footer>
+        This public artifact is a narrow, generated projection of reviewed
+        benchmark evidence. Raw sessions, credentials, patches, hidden-verifier
+        payloads, and repository history are not deployed.
+      </footer>
+    </main>
+
+    <script id="benchmark-data" type="application/json">{"evidence_id":"2026-08-11-etree-luna","claim_scope":"single-task directional evidence only","combined_matrix_preregistered":false,"primary_metric":"binary hidden-verifier reward","model":"gpt-5.6-luna","reasoning_effort":"high","repetitions_per_arm":3,"p2p_note":"All prior-arm repetitions passed 15/15 legacy tests. OMP controlled r03 passed 0/15; the other five OMP repetitions passed 15/15.","pricing":{"rate_checked_at":"2026-08-11","rate_source":"https://developers.openai.com/api/docs/models/gpt-5.6-luna","actual_billed_cost":"not discoverable per run from OAuth/ChatGPT subscription artifacts","pricing_scope":"public base rates only; JCode cache creation is unknown, making its estimates lower bounds; OMP cache creation was recorded as zero"},"account_relationship":{"prime_codex_same":false},"arms":[{"id":"codex-controlled","lane":"controlled","harness":"codex","binary_rewards":[0,0,0],"f2p_passed":[51,51,51],"f2p_total":52,"mean_partial":0.9850746268656716,"mean_wall_seconds":777.0224526666667,"mean_recorded_cost_usd":0.1089948,"mean_api_equivalent_cost_usd":0.1089948,"api_equivalent_cost_kind":"public-base estimate"},{"id":"prime-controlled","lane":"controlled","harness":"prime","binary_rewards":[0,0,0],"f2p_passed":[51,2,51],"f2p_total":52,"mean_partial":0.7412935323383084,"mean_wall_seconds":648.8970573333334,"mean_recorded_cost_usd":0.3737578,"mean_api_equivalent_cost_usd":0.07475156,"api_equivalent_cost_kind":"public-base estimate"},{"id":"jcode-controlled","lane":"controlled","harness":"jcode","binary_rewards":[0,0,0],"f2p_passed":[49,51,51],"f2p_total":52,"mean_partial":0.9751243781094527,"mean_wall_seconds":761.1790983333334,"mean_recorded_cost_usd":null,"mean_api_equivalent_cost_usd":0.16115573333333333,"api_equivalent_cost_kind":"lower bound; cache creation unknown"},{"id":"omp-controlled","lane":"controlled","harness":"omp","binary_rewards":[0,1,0],"f2p_passed":[51,52,48],"f2p_total":52,"mean_partial":0.900497512437811,"mean_wall_seconds":703.134317,"mean_recorded_cost_usd":null,"mean_api_equivalent_cost_usd":0.13910049333333332,"api_equivalent_cost_kind":"public-base estimate","p2p_passed":[0,15,15],"p2p_total":15},{"id":"codex-orchestration","lane":"orchestration","harness":"codex","binary_rewards":[0,0,0],"f2p_passed":[49,50,3],"f2p_total":52,"mean_partial":0.7313432835820896,"mean_wall_seconds":805.1644723333333,"mean_recorded_cost_usd":0.10864102666666668,"mean_api_equivalent_cost_usd":0.10864102666666668,"api_equivalent_cost_kind":"public-base estimate; child completeness not proven"},{"id":"prime-orchestration","lane":"orchestration","harness":"prime","binary_rewards":[0,0,0],"f2p_passed":[48,51,51],"f2p_total":52,"mean_partial":0.9701492537313433,"mean_wall_seconds":735.805843,"mean_recorded_cost_usd":0.4656914,"mean_api_equivalent_cost_usd":0.09313828,"api_equivalent_cost_kind":"public-base estimate; cross-session deduplication not proven"},{"id":"jcode-orchestration","lane":"orchestration","harness":"jcode","binary_rewards":[1,0,1],"f2p_passed":[52,51,52],"f2p_total":52,"mean_partial":0.9950248756218906,"mean_wall_seconds":874.5735970000001,"mean_recorded_cost_usd":null,"mean_api_equivalent_cost_usd":0.19124337333333333,"api_equivalent_cost_kind":"lower bound; cache creation and swarm-worker usage unknown","swarm_calls_per_run":[1,1,1]},{"id":"omp-orchestration","lane":"orchestration","harness":"omp","binary_rewards":[0,0,1],"f2p_passed":[51,49,52],"f2p_total":52,"mean_partial":0.9800995024875622,"mean_wall_seconds":806.8923743333334,"mean_recorded_cost_usd":null,"mean_api_equivalent_cost_usd":0.18675257333333334,"api_equivalent_cost_kind":"public-base estimate; zero task-child runs observed","p2p_passed":[15,15,15],"p2p_total":15,"task_child_runs_per_run":[0,0,0]}]}</script>
+    <script>
+      (() => {
+        const dataElement = document.getElementById("benchmark-data");
+        const displayHarness = (value) => value === "jcode" ? "JCode" : value === "omp" ? "OMP" : value === "prime" ? "Prime Agent" : "Codex";
+        const displayLane = (value) => value === "orchestration" ? "Constrained orchestration" : "Controlled";
+        const mean = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+        const duration = (seconds) => {
+          const rounded = Math.round(seconds);
+          return `${Math.floor(rounded / 60)}m ${String(rounded % 60).padStart(2, "0")}s`;
+        };
+        const cost = (value, kind) => {
+          if (value === null) return "Not recorded";
+          const prefix = kind.startsWith("lower bound") ? "at least " : "";
+          return `${prefix}$${value.toFixed(4)}`;
+        };
+        const legacy = (arm) => {
+          if (!arm.p2p_passed) return "15/15 each*";
+          return `${arm.p2p_passed.join(", ")} / ${arm.p2p_total}`;
+        };
+        const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;"
+        })[character]);
+
+        try {
+          const benchmark = JSON.parse(dataElement.textContent);
+          const arms = benchmark.arms;
+          const maxWins = Math.max(...arms.map((arm) => arm.binary_rewards.reduce((sum, reward) => sum + reward, 0)));
+          const strongest = arms.filter((arm) => arm.binary_rewards.reduce((sum, reward) => sum + reward, 0) === maxWins);
+          const fastest = [...arms].sort((left, right) => left.mean_wall_seconds - right.mean_wall_seconds)[0];
+          const bestPartial = [...arms].sort((left, right) => right.mean_partial - left.mean_partial)[0];
+
+          document.getElementById("scope").textContent = benchmark.claim_scope;
+          document.getElementById("model").textContent = `Model: ${benchmark.model}`;
+          document.getElementById("effort").textContent = `Reasoning: ${benchmark.reasoning_effort}`;
+          document.getElementById("repetitions").textContent = `${benchmark.repetitions_per_arm} repetitions per arm`;
+          document.getElementById("evidence-id").textContent = `Evidence: ${benchmark.evidence_id}`;
+          document.getElementById("caveats").innerHTML = `<strong>Not a universal ranking.</strong> The combined table joins earlier and later extensions, so it was not one jointly preregistered eight-arm experiment. ${benchmark.account_relationship.prime_codex_same ? "" : "Prime Agent used a different account from Codex, JCode, and OMP; its cross-harness results are account-confounded."}`;
+          document.getElementById("highlights").innerHTML = [
+            `<article class="card"><p class="label">Most full verifier rewards</p><strong>${strongest.map((arm) => `${displayHarness(arm.harness)} · ${displayLane(arm.lane)}`).join(" / ")}</strong><p>${maxWins} of ${benchmark.repetitions_per_arm} observed full rewards. This is the strongest observed result, not a general winner claim.</p></article>`,
+            `<article class="card"><p class="label">Highest mean partial</p><strong>${displayHarness(bestPartial.harness)} · ${displayLane(bestPartial.lane)}</strong><p>${bestPartial.mean_partial.toFixed(4)} mean partial score.</p></article>`,
+            `<article class="card"><p class="label">Fastest mean trial</p><strong>${displayHarness(fastest.harness)} · ${displayLane(fastest.lane)}</strong><p>${duration(fastest.mean_wall_seconds)} from trial start through cleanup and hidden verification.</p></article>`
+          ].join("");
+
+          const rows = arms.map((arm) => {
+            const wins = arm.binary_rewards.reduce((sum, reward) => sum + reward, 0);
+            const featureMean = mean(arm.f2p_passed);
+            return `<tr>
+              <td class="lane">${escape(displayLane(arm.lane))}</td>
+              <td class="harness">${escape(displayHarness(arm.harness))}</td>
+              <td class="reward">${wins} / ${benchmark.repetitions_per_arm}</td>
+              <td class="metric">${featureMean.toFixed(2)} / ${arm.f2p_total}</td>
+              <td class="metric">${arm.mean_partial.toFixed(4)}<div class="bar" aria-label="Mean partial score ${arm.mean_partial.toFixed(4)}"><span style="width:${(arm.mean_partial * 100).toFixed(1)}%"></span></div></td>
+              <td class="metric">${legacy(arm)}</td>
+              <td class="metric">${duration(arm.mean_wall_seconds)}</td>
+              <td class="cost"><strong>Recorded: ${cost(arm.mean_recorded_cost_usd, "recorded")}</strong><small>Estimate: ${escape(cost(arm.mean_api_equivalent_cost_usd, arm.api_equivalent_cost_kind))} — ${escape(arm.api_equivalent_cost_kind)}</small></td>
+            </tr>`;
+          }).join("");
+          document.getElementById("results-table").innerHTML = `<table>
+            <caption>Observed benchmark outcomes by harness and lane</caption>
+            <thead><tr><th>Lane</th><th>Harness</th><th>Full verifier rewards</th><th>Mean feature tests</th><th>Mean partial</th><th>Legacy tests</th><th>Mean time</th><th>Cost</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+          document.getElementById("legacy-note").textContent = `* ${benchmark.p2p_note}`;
+          document.getElementById("pricing-note").innerHTML = `Actual billed cost is ${escape(benchmark.pricing.actual_billed_cost)}. Estimates use public base rates checked ${escape(benchmark.pricing.rate_checked_at)}; they are not invoices. <a href="${escape(benchmark.pricing.rate_source)}">Rate source</a>.`;
+          document.getElementById("comparability-note").textContent = "A feature-enabled orchestration lane does not prove identical child usage or complete cross-harness usage accounting. Treat time and price as descriptive unless the row says otherwise.";
+        } catch (error) {
+          document.getElementById("scope").innerHTML = `<span class="error">The curated evidence could not be rendered. ${escape(error.message)}</span>`;
+        }
+      })();
+    </script>
+  </body>
+</html>
